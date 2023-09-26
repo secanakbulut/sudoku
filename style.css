@@ -13,16 +13,63 @@ body {
   padding: 24px 16px 64px;
 }
 
+.topbar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
 h1 {
   font-size: 28px;
   font-weight: 600;
-  margin: 0 0 16px;
+  margin: 0;
   letter-spacing: -0.5px;
 }
+
+.meta #timer {
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+  color: #555;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.diff, .actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.diff label {
+  font-size: 14px;
+  color: #555;
+}
+
+select, button {
+  font-family: inherit;
+  font-size: 14px;
+  padding: 6px 10px;
+  border: 1px solid #c8c8c0;
+  background: #fff;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button:hover { background: #ebeae3; }
 
 .board-wrap {
   display: flex;
   justify-content: center;
+  margin-bottom: 16px;
 }
 
 .board {
@@ -32,6 +79,7 @@ h1 {
   aspect-ratio: 1 / 1;
   background: #fff;
   border: 2px solid #222;
+  user-select: none;
 }
 
 .cell {
@@ -39,8 +87,11 @@ h1 {
   align-items: center;
   justify-content: center;
   font-size: 22px;
+  font-weight: 500;
   border-right: 1px solid #d8d6cd;
   border-bottom: 1px solid #d8d6cd;
+  cursor: pointer;
+  background: #fff;
 }
 
 .cell:nth-child(9n) { border-right: none; }
@@ -48,3 +99,36 @@ h1 {
 
 .cell.b-right { border-right: 2px solid #222; }
 .cell.b-bottom { border-bottom: 2px solid #222; }
+
+.cell.given {
+  color: #222;
+  background: #f7f6ef;
+  cursor: default;
+}
+
+.cell.player { color: #2563a8; }
+.cell.selected { background: #ffeec2; }
+
+.num-pad {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.num-pad button {
+  padding: 12px 0;
+  font-size: 16px;
+}
+
+.status {
+  text-align: center;
+  font-size: 13px;
+  color: #666;
+}
+
+@media (max-width: 480px) {
+  .cell { font-size: 18px; }
+  .num-pad button { padding: 10px 0; font-size: 14px; }
+  h1 { font-size: 22px; }
+}

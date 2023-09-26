@@ -10,14 +10,52 @@
   <main class="wrap">
     <header class="topbar">
       <h1>sudoku</h1>
+      <div class="meta">
+        <span id="timer">00:00</span>
+      </div>
     </header>
+
+    <section class="controls">
+      <div class="diff">
+        <label>difficulty</label>
+        <select id="difficulty">
+          <option value="easy">easy</option>
+          <option value="medium" selected>medium</option>
+          <option value="hard">hard</option>
+        </select>
+        <button id="new-game">new game</button>
+      </div>
+      <div class="actions">
+        <button id="solve">solve</button>
+        <button id="erase">erase</button>
+      </div>
+    </section>
 
     <section class="board-wrap">
       <div id="board" class="board" aria-label="sudoku board"></div>
     </section>
+
+    <section class="pad">
+      <div class="num-pad" id="num-pad">
+        <button data-num="1">1</button>
+        <button data-num="2">2</button>
+        <button data-num="3">3</button>
+        <button data-num="4">4</button>
+        <button data-num="5">5</button>
+        <button data-num="6">6</button>
+        <button data-num="7">7</button>
+        <button data-num="8">8</button>
+        <button data-num="9">9</button>
+      </div>
+    </section>
+
+    <footer class="status">
+      <span id="status-text">pick a cell, type 1 to 9. backspace to clear.</span>
+    </footer>
   </main>
 
   <script src="solver.js"></script>
+  <script src="generator.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

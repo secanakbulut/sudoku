@@ -57,6 +57,33 @@
     return false;
   }
 
+  // count solutions but stop early once we exceed limit.
+  // used during generation to verify uniqueness.
+  function countSolutions(board, limit) {
+    var count = 0;
+
+    function rec() {
+      if (count >= limit) return;
+      var pick = nextCell(board);
+      if (pick.idx === -1) {
+        count++;
+        return;
+      }
+      if (!pick.cands || pick.cands.length === 0) return;
+      var idx = pick.idx;
+      var cands = pick.cands;
+      for (var i = 0; i < cands.length; i++) {
+        if (count >= limit) return;
+        board[idx] = cands[i];
+        rec();
+      }
+      board[idx] = 0;
+    }
+
+    rec();
+    return count;
+  }
+
   // returns array of indexes that conflict with another filled cell.
   function findConflicts(board) {
     var bad = new Set();
@@ -113,6 +140,7 @@
 
   root.SudokuSolver = {
     solve: solve,
+    countSolutions: countSolutions,
     findConflicts: findConflicts,
     isComplete: isComplete,
     canPlace: canPlace,
