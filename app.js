@@ -5,16 +5,20 @@
   var diffEl = document.getElementById('difficulty');
   var newBtn = document.getElementById('new-game');
   var solveBtn = document.getElementById('solve');
+  var validateBtn = document.getElementById('validate');
   var eraseBtn = document.getElementById('erase');
+  var pencilBtn = document.getElementById('pencil');
   var padEl = document.getElementById('num-pad');
   var timerEl = document.getElementById('timer');
   var statusEl = document.getElementById('status-text');
 
   var state = {
-    puzzle: null,
-    board: null,
+    puzzle: null,         // initial givens
+    board: null,          // current values
+    pencil: null,         // 81 sets of pencil marks
     solution: null,
     selected: -1,
+    pencilMode: false,
     startTs: 0,
     timerHandle: null,
     finished: false
@@ -60,11 +64,14 @@
   function newGame() {
     var diff = diffEl.value;
     statusEl.textContent = 'generating ' + diff + ' puzzle...';
+    // give the browser a tick to paint the status before we block.
     setTimeout(function () {
       var g = window.SudokuGen.generate(diff);
       state.puzzle = g.puzzle.slice();
       state.solution = g.solution.slice();
       state.board = g.puzzle.slice();
+      state.pencil = [];
+      for (var i = 0; i < 81; i++) state.pencil.push(new Set());
       state.selected = -1;
       state.finished = false;
       render();
@@ -78,13 +85,20 @@
     return state.puzzle[i] !== 0;
   }
 
-  function render() {
+  function render(conflictSet) {
     var cells = boardEl.children;
+    var selR = state.selected >= 0 ? Math.floor(state.selected / 9) : -1;
+    var selC = state.selected >= 0 ? state.selected % 9 : -1;
+    var selB = state.selected >= 0
+      ? Math.floor(selR / 3) * 3 + Math.floor(selC / 3) : -1;
+    var selVal = state.selected >= 0 ? state.board[state.selected] : 0;
+
     for (var i = 0; i < 81; i++) {
       var el = cells[i];
       var v = state.board[i];
       var classes = ['cell'];
       var c = i % 9, r = Math.floor(i / 9);
+      var b = Math.floor(r / 3) * 3 + Math.floor(c / 3);
       if (c === 2 || c === 5) classes.push('b-right');
       if (r === 2 || r === 5) classes.push('b-bottom');
 
@@ -92,9 +106,31 @@
       else if (v) classes.push('player');
 
       if (i === state.selected) classes.push('selected');
+      else if (state.selected >= 0 && (r === selR || c === selC || b === selB)) {
+        classes.push('peer');
+      }
+      if (selVal && v === selVal && i !== state.selected) {
+        classes.push('same-num');
+      }
+      if (conflictSet && conflictSet.has(i)) classes.push('conflict');
 
       el.className = classes.join(' ');
-      el.textContent = v ? v : '';
+
+      if (v) {
+        el.textContent = v;
+      } else {
+        el.textContent = '';
+        if (state.pencil[i] && state.pencil[i].size) {
+          var pad = document.createElement('div');
+          pad.className = 'pencil';
+          for (var n = 1; n <= 9; n++) {
+            var s = document.createElement('span');
+            s.textContent = state.pencil[i].has(n) ? n : '';
+            pad.appendChild(s);
+          }
+          el.appendChild(pad);
+        }
+      }
     }
   }
 
@@ -108,7 +144,16 @@
     if (state.selected < 0 || state.finished) return;
     var i = state.selected;
     if (isGiven(i)) return;
-    state.board[i] = num;
+    if (state.pencilMode) {
+      var s = state.pencil[i];
+      if (s.has(num)) s.delete(num); else s.add(num);
+      // putting a pencil mark does not clear the value, but if we have a value
+      // already, prefer treating pencil as "switch back to empty + mark".
+      if (state.board[i]) state.board[i] = 0;
+    } else {
+      state.board[i] = num;
+      state.pencil[i].clear();
+    }
     render();
     checkWin();
   }
@@ -118,6 +163,7 @@
     var i = state.selected;
     if (isGiven(i)) return;
     state.board[i] = 0;
+    state.pencil[i].clear();
     render();
   }
 
@@ -129,15 +175,28 @@
     }
   }
 
+  function validate() {
+    var bad = window.SudokuSolver.findConflicts(state.board);
+    if (bad.length === 0) {
+      statusEl.textContent = 'no conflicts so far.';
+      render();
+    } else {
+      statusEl.textContent = bad.length + ' cells in conflict.';
+      render(new Set(bad));
+    }
+  }
+
   function solveIt() {
     if (!state.solution) return;
     state.board = state.solution.slice();
+    for (var i = 0; i < 81; i++) state.pencil[i].clear();
     state.finished = true;
     stopTimer();
     statusEl.textContent = 'filled with the solver.';
     render();
   }
 
+  // keyboard
   document.addEventListener('keydown', function (e) {
     if (state.selected < 0) return;
     if (e.key >= '1' && e.key <= '9') {
@@ -150,6 +209,12 @@
       e.preventDefault();
       return;
     }
+    if (e.key === 'p' || e.key === 'P') {
+      togglePencil();
+      e.preventDefault();
+      return;
+    }
+    // arrows for navigation
     var r = Math.floor(state.selected / 9);
     var c = state.selected % 9;
     if (e.key === 'ArrowUp') r = Math.max(0, r - 1);
@@ -162,6 +227,12 @@
     e.preventDefault();
   });
 
+  function togglePencil() {
+    state.pencilMode = !state.pencilMode;
+    pencilBtn.classList.toggle('on', state.pencilMode);
+  }
+
+  // wire buttons
   padEl.addEventListener('click', function (e) {
     var t = e.target;
     if (t.tagName !== 'BUTTON') return;
@@ -169,7 +240,9 @@
   });
   newBtn.addEventListener('click', newGame);
   solveBtn.addEventListener('click', solveIt);
+  validateBtn.addEventListener('click', validate);
   eraseBtn.addEventListener('click', erase);
+  pencilBtn.addEventListener('click', togglePencil);
 
   buildBoard();
   newGame();

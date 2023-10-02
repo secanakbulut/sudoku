@@ -65,6 +65,7 @@ select, button {
 }
 
 button:hover { background: #ebeae3; }
+button.toggle.on { background: #d8d4c4; border-color: #a09c88; }
 
 .board-wrap {
   display: flex;
@@ -83,6 +84,7 @@ button:hover { background: #ebeae3; }
 }
 
 .cell {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -97,6 +99,7 @@ button:hover { background: #ebeae3; }
 .cell:nth-child(9n) { border-right: none; }
 .cell:nth-child(n+73) { border-bottom: none; }
 
+/* thicker borders for 3x3 boxes */
 .cell.b-right { border-right: 2px solid #222; }
 .cell.b-bottom { border-bottom: 2px solid #222; }
 
@@ -108,6 +111,26 @@ button:hover { background: #ebeae3; }
 
 .cell.player { color: #2563a8; }
 .cell.selected { background: #ffeec2; }
+.cell.peer { background: #fbf6e6; }
+.cell.same-num { background: #f3e8b8; }
+.cell.conflict { background: #f6c2c2 !important; color: #a03030; }
+
+.cell .pencil {
+  position: absolute;
+  inset: 2px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  font-size: 9px;
+  color: #777;
+  pointer-events: none;
+}
+
+.cell .pencil span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
 .num-pad {
   display: grid;
