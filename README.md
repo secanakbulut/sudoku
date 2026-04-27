@@ -1,5 +1,7 @@
 # sudoku
 
+![](docs/screenshot.png)
+
 Playable sudoku in the browser. No frameworks, just an HTML file, a stylesheet,
 and a few scripts. I wrote this because I wanted to brush up on backtracking
 and uniqueness checks, and a sudoku is a nice excuse for both.
